@@ -1,0 +1,574 @@
+{
+  "info": {
+    "name": "SGHSS - CRUD Completo",
+    "description": "Coleção CRUD completa para teste do SGHSS - Paciente, Médico, Consulta e Receitas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patient_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "professional_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "appointment_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "prescription_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. AUTENTICAÇÃO",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@vidaplus.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('token', response.access_token);",
+                  "    console.log('Token salvo:', response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. PACIENTES - CRUD",
+      "item": [
+        {
+          "name": "POST - Criar Paciente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"novo.paciente@teste.com\",\n  \"password\": \"senha123\",\n  \"user_type\": \"patient\",\n  \"cpf\": \"12345678901\",\n  \"name\": \"Maria Silva Santos\",\n  \"birth_date\": \"1990-05-15\",\n  \"gender\": \"F\",\n  \"phone\": \"(11) 99999-1111\",\n  \"address\": \"Rua das Flores, 123 - São Paulo/SP\",\n  \"emergency_contact\": \"João Silva\",\n  \"emergency_phone\": \"(11) 88888-1111\",\n  \"allergies\": \"Penicilina\",\n  \"chronic_diseases\": \"Hipertensão\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('patient_id', response.patient_id);",
+                  "    console.log('Paciente criado com ID:', response.patient_id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Listar Pacientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/patients/?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["patients", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET - Obter Paciente Específico",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/patients/{{patient_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["patients", "{{patient_id}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT - Atualizar Paciente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maria Silva Santos Atualizada\",\n  \"phone\": \"(11) 99999-8888\",\n  \"address\": \"Rua das Flores, 456 - São Paulo/SP\",\n  \"allergies\": \"Penicilina, Aspirina\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/patients/{{patient_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["patients", "{{patient_id}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - Desativar Paciente",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/users/{{patient_id}}/toggle-status",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "users", "{{patient_id}}", "toggle-status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. PROFISSIONAIS - CRUD",
+      "item": [
+        {
+          "name": "POST - Criar Profissional",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"novo.medico@vidaplus.com\",\n  \"password\": \"senha123\",\n  \"user_type\": \"professional\",\n  \"cpf\": \"98765432100\",\n  \"name\": \"Dr. Carlos Santos\",\n  \"birth_date\": \"1980-03-20\",\n  \"gender\": \"M\",\n  \"phone\": \"(11) 77777-7777\",\n  \"address\": \"Av. Paulista, 1000 - São Paulo/SP\",\n  \"professional_type\": \"doctor\",\n  \"specialty\": \"Cardiologia\",\n  \"crm\": \"123456\",\n  \"license_number\": \"CRM-SP 123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('professional_id', response.professional_id);",
+                  "    console.log('Profissional criado com ID:', response.professional_id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Listar Profissionais",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/professionals/?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["professionals", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET - Obter Profissional Específico",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/professionals/{{professional_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["professionals", "{{professional_id}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT - Atualizar Profissional",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Carlos Santos Atualizado\",\n  \"phone\": \"(11) 77777-8888\",\n  \"address\": \"Av. Paulista, 2000 - São Paulo/SP\",\n  \"specialty\": \"Cardiologia, Clínica Geral\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/professionals/{{professional_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["professionals", "{{professional_id}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - Desativar Profissional",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/professionals/{{professional_id}}/toggle-status",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "professionals", "{{professional_id}}", "toggle-status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. CONSULTAS - CRUD",
+      "item": [
+        {
+          "name": "POST - Criar Consulta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 1,\n  \"professional_id\": 1,\n  \"appointment_type\": \"presential\",\n  \"appointment_date\": \"2024-12-30T09:00:00Z\",\n  \"duration_minutes\": 45,\n  \"notes\": \"Consulta de rotina - Acompanhamento hipertensão\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/appointments/",
+              "host": ["{{base_url}}"],
+              "path": ["appointments", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('appointment_id', response.appointment_id);",
+                  "    console.log('Consulta criada com ID:', response.appointment_id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Listar Consultas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/appointments/?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["appointments", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET - Obter Consulta Específica",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/appointments/{{appointment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["appointments", "{{appointment_id}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT - Atualizar Consulta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\",\n  \"notes\": \"Consulta realizada com sucesso - Paciente em bom estado\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/appointments/{{appointment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["appointments", "{{appointment_id}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - Cancelar Consulta",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/appointments/{{appointment_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["appointments", "{{appointment_id}}", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. RECEITAS - CRUD",
+      "item": [
+        {
+          "name": "POST - Criar Receita",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 1,\n  \"prescription_type\": \"medication\",\n  \"medication_name\": \"Losartana 50mg\",\n  \"dosage\": \"1 comprimido\",\n  \"frequency\": \"1x ao dia\",\n  \"duration\": \"30 dias\",\n  \"instructions\": \"Tomar pela manhã, preferencialmente no mesmo horário\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/telemedicine/prescriptions",
+              "host": ["{{base_url}}"],
+              "path": ["telemedicine", "prescriptions"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('prescription_id', response.prescription_id);",
+                  "    console.log('Receita criada com ID:', response.prescription_id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Obter Receita Específica",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/telemedicine/prescriptions/{{prescription_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["telemedicine", "prescriptions", "{{prescription_id}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT - Atualizar Receita",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dosage\": \"2 comprimidos\",\n  \"frequency\": \"2x ao dia\",\n  \"instructions\": \"Tomar pela manhã e à noite, com água\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/telemedicine/prescriptions/{{prescription_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["telemedicine", "prescriptions", "{{prescription_id}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - Cancelar Receita",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/telemedicine/prescriptions/{{prescription_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["telemedicine", "prescriptions", "{{prescription_id}}", "cancel"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
